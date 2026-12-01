@@ -3,8 +3,10 @@
 	"id": "bonefulany",
 	"version": "${version}",
 	"name": "Bonefulany",
-	"description": "Bone handles for every tool in the game, modded ones included. Stronger tools need stronger bones.",
-	"authors": ["colinthepwner"],
+	"description": "colinthepwner
+Meganobody, made boneful which this is based on",
+	"authors": ["colinthepwner", "Meganobody"],
+	"contact": { "sources": "https://github.com/colinthepwner/bonefulany-bta" },
 	"license": "CC0-1.0",
 	"icon": "assets/bonefulany/icon.png",
 	"environment": "*",

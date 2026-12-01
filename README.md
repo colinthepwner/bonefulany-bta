@@ -19,3 +19,8 @@ also the crafting table is 2 leather over 2 planks now. turn that off in `config
 ## install
 
 jar's in [releases](https://github.com/colinthepwner/bonefulany-bta/releases). put it in `mods` next to [HalpLibe](https://github.com/Turnip-Labs/bta-halplibe).
+
+## credits
+
+- colinthepwner
+- [Meganobody](https://github.com/Meganobody), made [boneful](https://github.com/Meganobody/btamod-boneful) which this is based on
