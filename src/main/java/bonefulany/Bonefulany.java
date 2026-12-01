@@ -7,6 +7,7 @@ import net.minecraft.core.item.Item;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import turniplabs.halplibe.helper.ItemBuilder;
+import turniplabs.halplibe.helper.creativeInventory.CreativeInventoryPlacement;
 
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -35,8 +36,12 @@ public class Bonefulany implements ModInitializer {
 		int iron_id = free_id(clamp_id(cfg.getProperty("ironBoneId", "32700"), 32700), -1);
 		int gold_id = free_id(clamp_id(cfg.getProperty("goldBoneId", "32701"), 32701), iron_id);
 
-		iron_bone = new ItemBuilder(MOD_ID).setStackSize(64).build(new BoneItem("iron_bone", "Iron Bone", iron_id));
-		gold_bone = new ItemBuilder(MOD_ID).setStackSize(64).build(new BoneItem("gold_bone", "Gold Bone", gold_id));
+		iron_bone = new ItemBuilder(MOD_ID).setStackSize(64)
+			.setCreativeInventoryPlacement(new CreativeInventoryPlacement.After(() -> net.minecraft.core.item.Items.BONE))
+			.build(new BoneItem("iron_bone", "Iron Bone", iron_id));
+		gold_bone = new ItemBuilder(MOD_ID).setStackSize(64)
+			.setCreativeInventoryPlacement(new CreativeInventoryPlacement.After(() -> net.minecraft.core.item.Items.BONE))
+			.build(new BoneItem("gold_bone", "Gold Bone", gold_id));
 	}
 
 	private static int clamp_id(String s, int dflt) {
