@@ -1,0 +1,10 @@
+{
+  "required": true,
+  "package": "bonefulany.mixin",
+  "compatibilityLevel": "JAVA_${java}",
+  "minVersion": "0.8",
+  "mixins": ["HalpEventMixin"],
+  "client": ["TextureManagerMixin"],
+  "server": [],
+  "injectors": { "defaultRequire": 1 }
+}

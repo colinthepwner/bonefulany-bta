@@ -1,0 +1,24 @@
+{
+	"schemaVersion": 1,
+	"id": "bonefulany",
+	"version": "${version}",
+	"name": "Bonefulany",
+	"description": "Bone handles for every tool in the game, modded ones included. Stronger tools need stronger bones.",
+	"authors": ["colinthepwner"],
+	"license": "CC0-1.0",
+	"icon": "assets/bonefulany/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": ["bonefulany.Bonefulany"],
+		"recipesReady": ["bonefulany.BoneRecipes"],
+		"initModels": ["bonefulany.client.BoneClient"]
+	},
+	"mixins": ["bonefulany.mixins.json"],
+	"depends": {
+		"fabricloader": ">=${fabricloader}",
+		"minecraft": "*",
+		"java": ">=${java}",
+		"halplibe": ">=6.1.0"
+	},
+	"suggests": { "modmenu": ">=${modmenu}" }
+}
