@@ -43,8 +43,8 @@ public final class BoneRecipes implements RecipeEntrypoint {
 	private static void rewrite(boolean first) {
 		List<Hit> hits = new ArrayList<>();
 		List<RecipeEntryCraftingShaped> all_shaped = new ArrayList<>();
-		List<RecipeGroup<RecipeEntryBase<?, ?, ?>>> workbench_groups = new ArrayList<>();
-		new BoneRecipes().collect(hits, all_shaped, workbench_groups);
+		List<Cand> every = new ArrayList<>();
+		new BoneRecipes().collect(hits, all_shaped, every);
 
 		int swapped = 0, variants = 0, blocked = 0;
 		for (Hit h : hits) {
@@ -71,7 +71,10 @@ public final class BoneRecipes implements RecipeEntrypoint {
 			}
 		}
 
-		if (first && Bonefulany.leather_workbench) new BoneRecipes().leather_workbench(workbench_groups);
+		if (Bonefulany.leather_workbench) {
+			int wb = leather_workbench(every);
+			if (wb > 0) Bonefulany.LOGGER.info("Leathered {} workbench recipes.", wb);
+		}
 
 		try {
 			Registries.RECIPES.invalidateCaches();
@@ -88,7 +91,7 @@ public final class BoneRecipes implements RecipeEntrypoint {
 	private record Cand(RecipeGroup<RecipeEntryBase<?, ?, ?>> group, String key, RecipeEntryCraftingShaped entry, Item out) {}
 
 	@SuppressWarnings({"unchecked", "rawtypes"})
-	private void collect(List<Hit> hits, List<RecipeEntryCraftingShaped> all_shaped, List<RecipeGroup<RecipeEntryBase<?, ?, ?>>> wb) {
+	private void collect(List<Hit> hits, List<RecipeEntryCraftingShaped> all_shaped, List<Cand> every) {
 		List<Cand> cands = new ArrayList<>();
 		for (String ns_key : Registries.RECIPES.keySet()) {
 			RecipeNamespace ns = Registries.RECIPES.getItem(ns_key);
@@ -96,20 +99,18 @@ public final class BoneRecipes implements RecipeEntrypoint {
 			for (String g_key : ns.keySet()) {
 				RecipeGroup group = ns.getItem(g_key);
 				if (group == null) continue;
-				boolean crafting = false;
 				for (Object k : group.keySet()) {
 					String key = (String) k;
 					Object e = group.getItem(key);
 					if (!(e instanceof RecipeEntryCraftingShaped shaped)) continue;
-					crafting = true;
 					all_shaped.add(shaped);
 					ItemStack out = shaped.getOutput();
 					if (out == null || out.getItem() == null) continue;
 					cands.add(new Cand(group, key, shaped, out.getItem()));
 				}
-				if (crafting && ns_key.equals("minecraft")) wb.add(group);
 			}
 		}
+		every.addAll(cands);
 		find_sticks(all_shaped);
 		cands.removeIf(c -> !has_stick(c.entry));
 		for (Cand c : cands) note_handles(c);
@@ -259,18 +260,33 @@ public final class BoneRecipes implements RecipeEntrypoint {
 		}
 	}
 
-	private void leather_workbench(List<RecipeGroup<RecipeEntryBase<?, ?, ?>>> groups) {
-		for (RecipeGroup<RecipeEntryBase<?, ?, ?>> g : groups) {
-			for (String k : new ArrayList<>(g.keySet())) {
-				RecipeEntryBase<?, ?, ?> e = g.getItem(k);
-				if (e != null && e.getOutput() instanceof ItemStack out && out.getItem() != null
-					&& out.itemID == Blocks.WORKBENCH.id()) g.unregister(k);
-			}
+	private static int leather_workbench(List<Cand> all) {
+		int n = 0;
+		for (Cand c : all) {
+			if (!is_workbench(c.out) || c.entry.recipeWidth != 2 || c.entry.recipeHeight != 2) continue;
+			RecipeSymbol[] in = c.entry.getInput();
+			if (in == null || in.length != 4 || in[0] == null) continue;
+			boolean same = true;
+			for (int i = 1; i < 4 && same; i++) same = same_slot(in[0], in[i]);
+			if (!same || is_leather(in[0])) continue;
+			RecipeSymbol l = new RecipeSymbol('L', new ItemStack(Items.LEATHER, 1));
+			RecipeEntryCraftingShaped nu = new RecipeEntryCraftingShaped(2, 2, new RecipeSymbol[]{l, l, in[2], in[3]}, c.entry.getOutput().copy());
+			nu.consumeContainerItem = c.entry.consumeContainerItem;
+			c.group.unregister(c.key);
+			c.group.register(c.key, nu);
+			n++;
 		}
-		RecipeBuilder.Shaped(Bonefulany.MOD_ID)
-			.setShape("LL", "PP")
-			.addInput('L', Items.LEATHER)
-			.addInput('P', "minecraft:planks")
-			.create("workbench", new ItemStack(Blocks.WORKBENCH, 1));
+		return n;
+	}
+
+	private static boolean is_workbench(Item it) {
+		if (it == null || it.id >= Blocks.blocksList.length) return false;
+		net.minecraft.core.block.Block<?> b = Blocks.blocksList[it.id];
+		return b != null && net.minecraft.core.block.Block.hasLogicClass(b, net.minecraft.core.block.BlockLogicWorkbench.class);
+	}
+
+	private static boolean is_leather(RecipeSymbol s) {
+		try { for (ItemStack st : s.resolve()) if (st.getItem() == Items.LEATHER) return true; } catch (Throwable ignored) {}
+		return false;
 	}
 }

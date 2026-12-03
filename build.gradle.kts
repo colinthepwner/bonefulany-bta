@@ -1,4 +1,4 @@
-﻿plugins {
+plugins {
 	alias(libs.plugins.loom)
 	java
 }
@@ -11,7 +11,8 @@ val modName: Provider<String> = providers.gradleProperty("mod_name")
 
 val javaVersion: Provider<Int> = libs.versions.java.map { it.toInt() }
 
-base.archivesName = modName
+val leather = providers.gradleProperty("leather").getOrElse("false").toBoolean()
+base.archivesName = modName.map { if (leather) "$it-leather" else it }
 group = modGroup.get()
 version = modVersion
 
@@ -85,7 +86,8 @@ tasks {
 			"fabricloader" to libs.versions.loader.get(),
 			"halplibe" to libs.versions.halplibe.get(),
 			"java" to libs.versions.java.get(),
-			"modmenu" to libs.versions.modMenu.get()
+			"modmenu" to libs.versions.modMenu.get(),
+			"leather" to leather.toString()
 		)
 		inputs.properties(resourceMap)
 		duplicatesStrategy = DuplicatesStrategy.INCLUDE

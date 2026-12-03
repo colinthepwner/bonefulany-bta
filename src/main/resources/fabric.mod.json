@@ -21,5 +21,6 @@
 		"java": ">=${java}",
 		"halplibe": ">=6.1.0"
 	},
-	"suggests": { "modmenu": ">=${modmenu}" }
+	"suggests": { "modmenu": ">=${modmenu}" },
+	"custom": { "bonefulany:leather": ${leather} }
 }

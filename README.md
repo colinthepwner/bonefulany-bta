@@ -14,7 +14,7 @@ sticks are out. every tool handle is a bone now, and the better the tool the bet
 
 a fancier bone works in a cheaper tool too. wood tools keep their sticks, they've been through enough.
 
-also the crafting table is 2 leather over 2 planks now. turn that off in `config/bonefulany.properties` if you hate it.
+there's also a `-leather` jar where every crafting table (modded wood too) is 2 leather over 2 planks. grab the plain one if you dont want that.
 
 ## install
 

@@ -76,9 +76,15 @@ public class Bonefulany implements ModInitializer {
 		} catch (Exception e) {
 			LOGGER.warn("couldnt read/write config, using defaults", e);
 		}
-		leather_workbench = Boolean.parseBoolean(p.getProperty("leatherWorkbench", "true"));
+		leather_workbench = leather_build() && Boolean.parseBoolean(p.getProperty("leatherWorkbench", "true"));
 		return p;
 	}
 
-	public static boolean leather_workbench = true;
+	public static boolean leather_workbench = false;
+
+	private static boolean leather_build() {
+		return FabricLoader.getInstance().getModContainer(MOD_ID)
+			.map(m -> m.getMetadata().getCustomValue("bonefulany:leather"))
+			.map(v -> v.getAsBoolean()).orElse(false);
+	}
 }
