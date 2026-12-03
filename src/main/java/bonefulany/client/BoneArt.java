@@ -492,7 +492,8 @@ public final class BoneArt extends TexturePack {
 
 	@Override
 	public InputStream getResourceAsStream(String path) {
+
 		byte[] d = armed && path != null ? files.get(path) : null;
-		return d != null ? new ByteArrayInputStream(d) : super.getResourceAsStream(path);
+		return d != null ? new ByteArrayInputStream(d) : null;
 	}
 }
